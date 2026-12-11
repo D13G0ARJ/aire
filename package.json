@@ -1,6 +1,6 @@
 {
   "name": "aire",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Aire: see what is filling your disk and free up space safely on Windows.",
   "main": "main.js",
   "scripts": {
@@ -12,6 +12,7 @@
   "author": "D13G0ARJ",
   "license": "MIT",
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "koffi": "^2.16.4"
   },
   "devDependencies": {
@@ -61,7 +62,14 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Aire",
       "artifactName": "Aire-Setup-${version}.exe"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "D13G0ARJ",
+        "repo": "aire"
+      }
+    ]
   },
   "homepage": "https://github.com/D13G0ARJ/aire",
   "repository": {

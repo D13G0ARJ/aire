@@ -95,7 +95,7 @@ Aire está pensado para que **no puedas romper tu PC por accidente**:
   - Discos virtuales de Docker, WSL y máquinas virtuales (`.vhdx`, `.vmdk`…) y bases de datos MySQL.
   - **Los datos y la memoria de Claude** (`.claude`, Claude Desktop, la extensión de VS Code).
 - **Si una carpeta es un proyecto con git, te avisa** antes de moverla, para que revises que esté subido.
-- **No usa internet.** Todo se analiza en tu PC y nada sale de ella.
+- **Tus datos no salen de tu PC.** El análisis es 100 % local. Lo único que se conecta a internet es la búsqueda de actualizaciones, que solo consulta este repositorio de GitHub.
 
 <br>
 
@@ -111,7 +111,7 @@ Aire lee el disco directamente con la API de Windows (`FindFirstFileExW`), sin a
 2. Ábrelo y sigue el asistente. Puedes elegir la carpeta donde se instala.
 3. Si Windows muestra *"Windows protegió su PC"*, pulsa **Más información → Ejecutar de todas formas**. Ese aviso sale porque la app es nueva y no tiene firma de pago; no es por nada que haga.
 
-No necesita permisos de administrador.
+No necesita permisos de administrador. **Se actualiza sola**: cuando sale una versión nueva, la descarga en segundo plano y la instala al cerrar la app, o al momento si pulsas **Actualizar**.
 
 <br>
 

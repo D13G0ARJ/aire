@@ -51,7 +51,7 @@ Aire scans the whole drive and shows you a **visual map** where the biggest bloc
   - Docker, WSL and VM virtual disks, and MySQL data.
   - **Claude's data and memory.**
 - **Git projects get a warning** before they're moved.
-- **No internet access.** Everything stays on your PC.
+- **Your data never leaves your PC.** Scanning is 100% local. The only network access is the update check, which only queries this GitHub repository.
 
 ## ⚡ Fast
 
@@ -63,7 +63,7 @@ Aire reads the drive straight from the Windows API (`FindFirstFileExW`) without 
 2. Run it and follow the installer.
 3. If Windows shows *"Windows protected your PC"*, click **More info → Run anyway**. The app is new and isn't signed with a paid certificate, which is why that warning appears.
 
-No admin rights needed.
+No admin rights needed. **Updates itself**: new versions download in the background and install when you close the app, or right away if you click **Actualizar**.
 
 ## Development
 

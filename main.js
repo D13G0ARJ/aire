@@ -33,7 +33,39 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 }
 
-app.whenReady().then(() => { nativeTheme.themeSource = 'light'; createWindow(); });
+app.whenReady().then(() => { nativeTheme.themeSource = 'light'; createWindow(); setupUpdates(); });
+
+// ---------- Actualizaciones automaticas (GitHub Releases) ----------
+// Solo consulta github.com/D13G0ARJ/aire; no envia ningun dato del disco.
+let update = { state: 'idle', version: null, current: app.getVersion() };
+let autoUpdater = null;
+function setupUpdates() {
+  const test = !!process.env.AIRE_UPDATE_TEST; // prueba en desarrollo: simula una version vieja
+  if ((!app.isPackaged && !test) || process.env.AIRE_SHOT || DEMO) return;
+  if (test) { app.getVersion = () => process.env.AIRE_UPDATE_TEST; update.current = process.env.AIRE_UPDATE_TEST; }
+  try { ({ autoUpdater } = require('electron-updater')); } catch { return; }
+  if (test) autoUpdater.forceDevUpdateConfig = true;
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  const set = patch => { update = { ...update, ...patch }; send('update', update); if (test) console.log('[update]', JSON.stringify(update)); };
+  autoUpdater.on('checking-for-update', () => update.state !== 'ready' && set({ state: 'checking' }));
+  autoUpdater.on('update-not-available', () => set({ state: 'latest' }));
+  autoUpdater.on('update-available', info => set({ state: 'downloading', version: info.version }));
+  autoUpdater.on('download-progress', p => set({ state: 'downloading', percent: Math.round(p.percent) }));
+  autoUpdater.on('error', e => { if (test) console.log('[update] error', e && e.message); if (update.state !== 'ready') set({ state: 'error' }); });
+  autoUpdater.on('update-downloaded', info => set({ state: 'ready', version: info.version }));
+  const check = () => autoUpdater.checkForUpdates().catch(() => {});
+  setTimeout(check, test ? 1000 : 20000);
+  setInterval(check, 6 * 3600 * 1000);
+}
+ipcMain.handle('update:get', () => ({ ...update, enabled: !!autoUpdater || !app.isPackaged }));
+ipcMain.handle('update:check', () => { if (autoUpdater) autoUpdater.checkForUpdates().catch(() => {}); return true; });
+ipcMain.handle('update:install', () => {
+  if (!autoUpdater || update.state !== 'ready') return false;
+  if (workers.length) { scanId++; stopWorkers(); }
+  setImmediate(() => autoUpdater.quitAndInstall(true, true));
+  return true;
+});
 app.on('window-all-closed', () => app.quit());
 
 // ---------- Discos ----------

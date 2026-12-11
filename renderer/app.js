@@ -434,6 +434,35 @@ $$('.tool').forEach(t => (t.onclick = () => api.tool(t.dataset.tool)));
 // ---------- nav ----------
 $$('.nav-btn').forEach(b => (b.onclick = () => !b.disabled && show(b.dataset.view)));
 
+// ---------- actualizaciones ----------
+let lastUpdState = '';
+function renderUpdate(u) {
+  if (!u) return;
+  const box = $('#upd'), txt = $('#updText'), btn = $('#updBtn');
+  box.classList.toggle('ready', u.state === 'ready');
+  btn.hidden = true; btn.onclick = null;
+  const v = 'Aire ' + (u.current || '');
+  if (u.state === 'ready') {
+    txt.textContent = `Versión ${u.version} lista`;
+    btn.textContent = 'Actualizar'; btn.hidden = false;
+    btn.onclick = async () => { btn.disabled = true; btn.textContent = 'Reiniciando…'; await api.updateInstall(); };
+    if (lastUpdState !== 'ready') toast(`Hay una versión nueva de Aire (${u.version}). Se instalará al cerrar la app, o pulsa "Actualizar".`);
+  } else if (u.state === 'downloading') {
+    txt.innerHTML = `<span class="spin"></span>Descargando ${esc(u.version || '')}${u.percent ? ' · ' + u.percent + '%' : '…'}`;
+  } else if (u.state === 'checking') {
+    txt.innerHTML = `<span class="spin"></span>Buscando actualizaciones…`;
+  } else if (u.state === 'latest') {
+    txt.innerHTML = `<span class="ok"></span>${esc(v)} · al día`;
+    btn.textContent = 'Buscar'; btn.hidden = false; btn.onclick = () => api.updateCheck();
+  } else {
+    txt.textContent = v;
+    if (u.enabled) { btn.textContent = 'Buscar actualizaciones'; btn.hidden = false; btn.onclick = () => api.updateCheck(); }
+  }
+  lastUpdState = u.state;
+}
+api.updateGet().then(renderUpdate);
+api.onUpdate(renderUpdate);
+
 paintIcons();
 loadDrives();
 setTimeout(loadDrives, 2500);
