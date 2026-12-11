@@ -1,6 +1,6 @@
 {
   "name": "aire",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Aire: see what is filling your disk and free up space safely on Windows.",
   "main": "main.js",
   "scripts": {
@@ -58,7 +58,7 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
+      "createDesktopShortcut": false,
       "createStartMenuShortcut": true,
       "shortcutName": "Aire",
       "artifactName": "Aire-Setup-${version}.exe"
