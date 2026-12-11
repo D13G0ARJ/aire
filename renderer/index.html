@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Aire</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="titlebar">
+  <div class="brand"><img class="logo" src="logo.svg" alt="" aria-hidden="true">Aire</div>
+  <div class="safe-pill" data-tip="<b>Modo seguro</b>Nada se borra para siempre: todo va a la Papelera. Windows, tus programas y la memoria de Claude están bloqueados."><span class="dot"></span>Modo seguro</div>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <div class="side-label">Tus discos</div>
+    <div id="drives" class="drives"></div>
+    <button id="pickFolder" class="link-btn">Analizar solo una carpeta…</button>
+
+    <nav id="nav" class="nav">
+      <button data-view="explore" class="nav-btn" disabled><i data-icon="folder"></i>Explorar carpetas</button>
+      <button data-view="top" class="nav-btn" disabled><i data-icon="file"></i>Archivos más grandes</button>
+      <button data-view="types" class="nav-btn" disabled><i data-icon="pie"></i>Por tipo de archivo</button>
+      <button data-view="clean" class="nav-btn"><i data-icon="spark"></i>Limpieza segura</button>
+    </nav>
+
+    <div class="safe-note">
+      <i data-icon="shield"></i>
+      <div><b>Modo seguro siempre activo.</b> Nada se borra solo: lo que elijas va a la Papelera. Windows, tus programas y la memoria de Claude están bloqueados.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- Bienvenida -->
+    <section id="v-welcome" class="view">
+      <div class="welcome">
+        <div class="ring-wrap"><svg id="bigRing" viewBox="0 0 120 120"></svg><div class="ring-center"><b id="ringPct">–</b><span>ocupado</span></div></div>
+        <div class="welcome-text">
+          <div class="eyebrow"><img src="logo.svg" alt="">Dale aire a tu disco</div>
+          <h1>¿Dónde se fue tu espacio?</h1>
+          <p id="welcomeSub">Analiza el disco y te muestro, de mayor a menor, qué carpetas y archivos ocupan más.</p>
+          <button id="btnScan" class="btn-primary big"><i data-icon="search"></i><span>Analizar disco</span></button>
+          <p class="hint">Solo mira, no cambia nada. Tarda uno o dos minutos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Escaneando -->
+    <section id="v-scan" class="view" hidden>
+      <div class="scanning">
+        <div class="pulse"><i data-icon="search"></i></div>
+        <h2>Revisando <span id="scanRoot"></span></h2>
+        <div class="scan-track"><i></i></div>
+        <div class="scan-stats">
+          <div><b id="sBytes">0</b><span>revisado</span></div>
+          <div><b id="sFiles">0</b><span>archivos</span></div>
+          <div><b id="sDirs">0</b><span>carpetas</span></div>
+        </div>
+        <div class="scan-current" id="sCurrent"></div>
+        <button id="btnCancel" class="btn-ghost">Cancelar</button>
+      </div>
+    </section>
+
+    <!-- Explorar -->
+    <section id="v-explore" class="view" hidden>
+      <div class="view-head">
+        <div>
+          <div class="crumbs" id="crumbs"></div>
+          <h2 id="exTitle"></h2>
+          <div class="sub" id="exSub"></div>
+        </div>
+        <div class="head-actions">
+          <button id="btnUp" class="btn-ghost"><i data-icon="up"></i>Subir</button>
+          <button id="btnOpenHere" class="btn-ghost"><i data-icon="open"></i>Abrir en el Explorador</button>
+          <button id="btnRescan" class="btn-ghost"><i data-icon="refresh"></i>Volver a analizar</button>
+        </div>
+      </div>
+      <div class="explore">
+        <div class="treemap-card">
+          <div id="treemap" class="treemap"></div>
+          <div class="tm-legend">Bloque más grande = ocupa más. Haz clic en una carpeta para entrar.</div>
+        </div>
+        <div class="list-card"><div id="list" class="list"></div></div>
+      </div>
+    </section>
+
+    <!-- Archivos grandes -->
+    <section id="v-top" class="view" hidden>
+      <div class="view-head"><div><h2>Archivos más grandes</h2><div class="sub">Los archivos que más pesan en todo lo que analizaste. Muchas veces son videos, instaladores viejos o descargas olvidadas.</div></div></div>
+      <div class="list-card full"><div id="topList" class="list"></div></div>
+    </section>
+
+    <!-- Tipos -->
+    <section id="v-types" class="view" hidden>
+      <div class="view-head"><div><h2>Por tipo de archivo</h2><div class="sub">Cuánto ocupa cada tipo de cosa.</div></div></div>
+      <div class="types-card"><div id="types"></div></div>
+    </section>
+
+    <!-- Limpieza -->
+    <section id="v-clean" class="view" hidden>
+      <div class="view-head">
+        <div><h2>Limpieza segura</h2><div class="sub">Solo temporales y caches: los programas los vuelven a crear solos. No toca tus archivos, programas ni la memoria de Claude.</div></div>
+        <div class="head-actions"><button id="btnClean" class="btn-primary" disabled><i data-icon="spark"></i><span>Limpiar</span></button></div>
+      </div>
+      <div id="cleanList" class="clean-list"><div class="loading">Calculando…</div></div>
+      <h3 class="section-h">Herramientas de Windows</h3>
+      <div class="tools">
+        <button class="tool" data-tool="cleanmgr"><i data-icon="win"></i><b>Liberador de espacio</b><span>Borra actualizaciones viejas de Windows. Elige la unidad y pulsa “Limpiar archivos del sistema”.</span></button>
+        <button class="tool" data-tool="apps"><i data-icon="apps"></i><b>Desinstalar programas</b><span>Juegos y programas que ya no usas ocupan mucho. Ordénalos por tamaño.</span></button>
+        <button class="tool" data-tool="storagesense"><i data-icon="gear"></i><b>Sensor de almacenamiento</b><span>Deja que Windows limpie temporales solo, cada cierto tiempo.</span></button>
+        <button class="tool" data-tool="recycle"><i data-icon="bin"></i><b>Abrir la Papelera</b><span>Revisa o recupera lo que mandaste a la Papelera.</span></button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="tip" class="tip" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
